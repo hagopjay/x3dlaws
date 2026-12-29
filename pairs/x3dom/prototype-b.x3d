@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<X3D profile="Full" version="4.0">
+ <Scene>
+  <ProtoDeclare name="P">
+   <ProtoBody>
+    <Shape>
+     <Appearance>
+      <Material ambientIntensity="0" diffuseColor="0 0 0" specularColor="0 0 0" emissiveColor="1 1 1"/>
+     </Appearance>
+     <Cone/>
+    </Shape>
+   </ProtoBody>
+  </ProtoDeclare>
+  <NavigationInfo type='"NONE"' headlight="false"/>
+  <Background skyColor="0 0 0"/>
+  <Viewpoint position="0 0 12" fieldOfView="0.7854"/>
+  <ProtoInstance name="P"/>
+ </Scene>
+</X3D>

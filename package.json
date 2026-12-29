@@ -1,0 +1,1 @@
+{ "name": "x3dlaws-engines", "private": true, "type": "module", "dependencies": { "playwright": "^1.56.0", "x_ite": "16.9.3" } }

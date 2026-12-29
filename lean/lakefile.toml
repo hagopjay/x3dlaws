@@ -1,0 +1,8 @@
+name = "x3d-laws"
+version = "0.1.0"
+defaultTargets = ["Laws", "x3d-mean"]
+[[lean_lib]]
+name = "Laws"
+[[lean_exe]]
+name = "x3d-mean"
+root = "Main"

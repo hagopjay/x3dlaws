@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<X3D profile="Full" version="4.0">
+ <Scene>
+  <NavigationInfo type='"NONE"' headlight="false"/>
+  <Background skyColor="0 0 0"/>
+  <Viewpoint position="0 0 12" fieldOfView="0.7854"/>
+  <Switch DEF="X" whichChoice="0">
+   <Shape>
+    <Appearance>
+     <Material ambientIntensity="0" diffuseColor="0 0 0" specularColor="0 0 0" emissiveColor="1 0.6 0"/>
+    </Appearance>
+    <Cone bottomRadius="0.5" height="2"/>
+   </Shape>
+   <Transform/>
+   <Shape>
+    <Appearance>
+     <Material ambientIntensity="0" diffuseColor="0 0 0" specularColor="0 0 0" emissiveColor="0.6 0.2 1"/>
+    </Appearance>
+    <Cylinder radius="1" height="1.5"/>
+   </Shape>
+  </Switch>
+  <TimeSensor DEF="K" cycleInterval="0.3" loop="true"/>
+  <BooleanFilter DEF="B"/>
+  <IntegerTrigger DEF="J" integerKey="1"/>
+  <IntegerTrigger DEF="I" integerKey="2"/>
+  <ROUTE fromNode="K" fromField="isActive" toNode="B" toField="set_boolean"/>
+  <ROUTE fromNode="B" fromField="inputTrue" toNode="J" toField="set_boolean"/>
+  <ROUTE fromNode="B" fromField="inputFalse" toNode="I" toField="set_boolean"/>
+  <ROUTE fromNode="J" fromField="triggerValue" toNode="X" toField="whichChoice"/>
+  <ROUTE fromNode="I" fromField="triggerValue" toNode="X" toField="whichChoice"/>
+ </Scene>
+</X3D>

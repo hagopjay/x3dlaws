@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}#h,#h>*{width:240px;height:240px;display:block;border:0;outline:none}</style><div id=h></div>
+<script type=module>
+const e=new URLSearchParams(location.search).get('e'),SZ=+(new URLSearchParams(location.search).get('s')||240),h=document.getElementById('h'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+document.head.insertAdjacentHTML('beforeend',`<style>#h,#h>*{width:${SZ}px;height:${SZ}px}</style>`);
+try{
+if(e==='xite'){const{default:X3D}=await import('/node_modules/x_ite/dist/x_ite.mjs');const c=document.createElement('x3d-canvas');for(const[k,v]of Object.entries({splashScreen:'false',notifications:'false',contextMenu:'false',contentScale:'1',antialiased:'true',cache:'false'}))c.setAttribute(k,v);h.append(c);const b=X3D.getBrowser(c);
+ window.load=async xml=>{const s=await b.createX3DFromString(xml);await b.replaceWorld(s);for(let i=0;i<3;i++)await b.nextFrame()};window.ver='X_ITE '+b.version}
+if(e==='x3dom'){const l=document.createElement('link');l.rel='stylesheet';l.href='/engines/files/x3dom.css';document.head.append(l);await new Promise(r=>l.onload=r);const s=document.createElement('script');s.src='/engines/files/x3dom-full.js';document.head.append(s);await new Promise(r=>s.onload=r);
+ window.load=async xml=>{h.querySelectorAll('x3d').forEach(o=>{try{o.runtime&&x3dom.canvases.length&&0}catch{}});h.textContent='';x3dom.canvases.length=0;const d=new DOMParser().parseFromString(xml,'text/xml');const el=document.createElement('x3d');for(const[k,v]of Object.entries({width:SZ+'px',height:SZ+'px',showStat:'false',showLog:'false'}))el.setAttribute(k,v);el.innerHTML=new XMLSerializer().serializeToString(d.querySelector('Scene')).replace(/<([\w-]+)([^>]*?)\/>/g,'<$1$2></$1>');h.append(el);x3dom.reload();const t0=Date.now();while(!(el.runtime&&el.querySelector('canvas'))&&Date.now()-t0<8e3)await wait(20);await wait(120);el.runtime.triggerRedraw&&el.runtime.triggerRedraw()};window.ver='X3DOM '+(x3dom.versionInfo?.version||x3dom.version||'')}
+if(e==='three'||e==='babylon'){await import(`/engines/files/x3d-${e}.js`);const tag=e==='three'?'x3d-three':'x3d-babylon';await customElements.whenDefined(tag);const c=document.createElement(tag);for(const[k,v]of Object.entries({env:'none',tone:'none',shadows:'false','keep-running':''}))c.setAttribute(k,v);h.append(c);
+ window.load=async xml=>{const ok=new Promise((r,x)=>{c.addEventListener('load',ev=>r(ev.detail),{once:true});c.addEventListener('error',ev=>x(new Error(ev.detail&&ev.detail.message)),{once:true})});c.loadXml(xml,'s');window.info=await ok;await wait(60)};window.ver=tag}
+window.ok=true}catch(x){window.err=String(x&&x.stack||x);window.ok=true}
+</script>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<X3D profile="Full" version="4.0">
+ <Scene>
+  <NavigationInfo type='"NONE"' headlight="false"/>
+  <Background skyColor="0 0 0"/>
+  <Viewpoint position="0 0 12" fieldOfView="0.7854"/>
+  <Transform rotation="0 1 0 0.7854">
+   <Shape>
+    <Appearance>
+     <Material ambientIntensity="0" diffuseColor="0 0 0" specularColor="0 0 0" emissiveColor="1 0.6 0"/>
+    </Appearance>
+    <Sphere/>
+   </Shape>
+  </Transform>
+ </Scene>
+</X3D>
