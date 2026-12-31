@@ -64,4 +64,7 @@ keeps the place, and a pause is only a delay. The model has no engine in it: it 
 - Four seconds of each scene, at two frame rates, on a software renderer.
 - Not covered: sound, movies, networks, physics, particles, humanoids, and the other key and string sensors.
 - Which item the first `next` picks is not said in the standard, so the law sets the list first.
-- We searched the web for a test like this one for X3D engines and found none, but did not search the issue trackers of the engines.
+- What came before: the [NIST conformance scenes](https://www.web3d.org/x3d/content/ConformanceNist/) already test each field of TimeSensor
+  and TouchSensor, scene by scene, with a text that says what a person should see. New here is that a program holds the clock, reads the
+  result and judges it, for several engines at once. A web search found nobody who did that for X3D. The issue trackers of the engines were
+  not searched.
