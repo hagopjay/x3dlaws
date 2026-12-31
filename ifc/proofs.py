@@ -1,0 +1,17 @@
+"""Where each law stands. A name: a theorem of lean/Laws/Building.lean. D: true by the way the model is written. F: a rule of the file format."""
+P = {'hole drawn in': 'hole_drawn', 'hole by subtraction': 'D', 'deeper hole': 'cut_inside', 'hole in two halves': 'cut_twice', 'holes that overlap': 'cut_twice', 'same hole twice': 'cut_again', 'hole beside the wall': 'cut_beside', 'hole that only touches': 'cut_beside', 'hole from the other side': 'drawn_down', 'hole drawn from above': 'D', 'holes in another order': 'cut_order', 'door to the floor': 'hole_drawn', 'hole placed by itself': 'cut_placed',
+     'place in two steps': 'D', 'place worked in': 'cut_placed', 'long directions': 'long_direction', 'crooked x axis': 'crooked', 'axes written out': 'F', 'storey carries the height': 'far_away', 'far from the origin': 'far_away', 'shape used by a map': 'D', 'origin of the map': 'D', 'map carries the place': 'D',
+     'profile as a line': 'F', 'line with an index': 'F', 'line in segments': 'F', 'other first corner': 'other_corner', 'line the other way': 'other_way', 'extra corner': 'extra_corner', 'last corner is a copy': 'F', 'profile moved': 'D', 'mirrored twice': 'mirrored_twice', 'pipe as two circles': 'F',
+     'drawn downwards': 'drawn_down', 'drawn upside down': 'drawn_down', 'long way up': 'long_direction', 'as faces': 'far_away', 'as polygons': 'either_diagonal', 'as triangles': 'either_diagonal', 'hole in faces': 'D', 'hole in triangles': 'D', 'index over an index': 'index_over_index', 'in two pieces': 'two_pieces', 'joined pieces': 'two_pieces', 'common part': 'common_part',
+     'sloped top drawn': 'sloped_drawn', 'plane the other way': 'plane_flipped', 'plane moved along itself': 'plane_slid', 'half space with bounds': 'cut_inside', 'cut by a block': 'cut_inside', 'kept instead of cut': 'kept_instead', 'plane that misses': 'cut_beside', 'millimetres': 'other_unit', 'feet': 'other_unit',
+     **{k: 'F' for k in ('back to front', 'shuffled lines', 'numbers with gaps', 'exponents', 'shared lines', 'notes and blanks', 'IFC 4.3', 'other precision', 'other class')}}
+def check():
+    """names that do not fit: laws without an entry, entries without a law, entries that name no theorem"""
+    import re, os; from laws import LAWS
+    T = set(re.findall(r'^theorem ([\w.]+)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lean', 'Laws', 'Building.lean')).read(), re.M))
+    return [l for l in LAWS if l not in P], [l for l in P if l not in LAWS], sorted({v for v in P.values() if v not in ('D', 'F') and v not in T})
+if __name__ == '__main__':
+    import collections; from laws import LAWS; print(check(), collections.Counter('proved' if len(v) > 1 else v for v in P.values()))
+    W = {'D': 'by definition of the model', 'F': 'file format'}; t = '# The 63 laws of building files\n\nNames are of [IFC 4](https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/). Two files hold the same building when volume, surface, centre and box of every element agree.\n\n| Law | What it says | Part of the file | Where it stands |\n| --- | --- | --- | --- |\n'
+    for k, v in LAWS.items(): t += f"| {k} | {v['says']} | {v['part']} | {W.get(P[k]) or '`Building.' + P[k] + '` in Lean'} |\n"
+    open('../LAWS-BUILDING.md', 'w').write(t + '\n`origin of the map`: ISO 10303-43 can be read so that the origin of a map is taken off again. All six engines put it on, and so does the law.\n')

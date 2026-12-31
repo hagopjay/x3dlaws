@@ -8,6 +8,12 @@ engine draw both files. If the pictures differ, the engine is wrong.
 **glTF has a page of its own: [GLTF.md](GLTF.md)**, with 131 laws, eight engines, a check for your own .glb, and repairs that were tried
 inside other people's engines. The rest of this page is about X3D.
 
+Three more formats have a part of their own, with laws, engines, proofs and drafts of reports:
+
+- **[USD.md](USD.md)**: one stage, layered in other ways
+- **[ROS2.md](ROS2.md)**: one robot file, twelve ways into a simulator
+- **[IFC.md](IFC.md)**: one building, six geometry engines, and a tool that mends files
+
 There are 106 laws for X3D, each with its clause of ISO/IEC 19775-1. 69 of them rest on a theorem in [Lean 4](lean/), 27 hold by the
 way the model is written, 8 are rules of the file format, and 2 are still to be proved. `python x3dlaws laws` lists them all.
 

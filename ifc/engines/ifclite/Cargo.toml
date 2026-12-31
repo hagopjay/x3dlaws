@@ -1,0 +1,9 @@
+[package]
+name = "ifl"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+ifc-lite-processing = "=41.0.0"
+serde_json = "1"
+[profile.release]
+opt-level = 2

@@ -1,0 +1,22 @@
+--- a/src/program/boolean/spine.rs
++++ b/src/program/boolean/spine.rs
+@@ -119,6 +119,19 @@
+             // Solid-solid difference on the exact kernel (no operand-size
+             // cap); see `solid_execution.rs` for the admission policy.
+         }
++        // What a plane keeps is what its other side cuts away, so INTERSECTION
++        // with a plain half space is the clip with the flag turned round.
++        if operator == BoolOp::Intersection
++            && second.ifc_type != IfcType::IfcPolygonalBoundedHalfSpace
++            && second.ifc_type.is_subtype_of(IfcType::IfcHalfSpaceSolid)
++        {
++            let Some(plane) = recorder.half_space_plane_or_record(&second, decoder) else {
++                return self.without_operand(steps, operator, host, recorder);
++            };
++            let cut = Cut { steps, host };
++            self.frames.push(Frame::HalfSpace { cut, plan: HalfSpacePlan::new(plane.0, plane.1, !plane.2) });
++            return Ok(());
++        }
+         // UNION (a real CSG union, overlap removed) and INTERSECTION (the
+         // overlap volume) on the pure-Rust exact kernel: mesh the operand.
+         let depth = steps.depth;

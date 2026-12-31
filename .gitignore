@@ -9,3 +9,4 @@ gltf/plant/
 out/
 rs/
 usd/engines/rust/target/
+ifc/engines/ifclite/target/
