@@ -14,3 +14,4 @@ ifc/engines/ifclite/target/
 !meet/out/
 meet/out/*
 !meet/out/*.json
+!beat/out/

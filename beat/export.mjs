@@ -1,0 +1,7 @@
+// node export.mjs DIR OUT : the tapes and the laws in a small form, for the page and for the repository
+import fs from 'fs'; import { LAWS, GROUPS } from './laws.mjs'; const [D, O] = process.argv.slice(2), rd = f => JSON.parse(fs.readFileSync(`${D}/${f}.json`)), BIT = { r: 1, g: 2, b: 4 }, V = rd('verdict'); fs.mkdirSync(O, { recursive: true });
+const q = v => v === null || v === undefined || !isFinite(v) ? '' : String(Math.round(v * 100)), T = Array.from({ length: 161 }, (_, i) => .037 + i * .025);
+const laws = LAWS.map(l => { const c = Object.keys(l.want)[0], w = T.map(t => l.want[c](t)); return { id: l.id, group: GROUPS[l.id[0]], name: l.name, say: l.say, a: l.a, b: l.b, acts: l.acts?.length ? 1 : undefined, lo: w.map(x => q(Array.isArray(x) ? x[0] : x)).join(), hi: w.map(x => q(Array.isArray(x) ? x[1] : x)).join() }; });
+fs.writeFileSync(O + '/laws.json', '[\n' + laws.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
+const rows = []; for (const e of Object.keys(V)) { const s = rd('slow_' + e), f = rd('fast_' + e); for (const l of LAWS) { const c = BIT[Object.keys(l.want)[0]], t = x => x ? x.map(v => q(v?.[c]?.[0])).join() : undefined, r = V[e].laws[l.id]; rows.push({ law: l.id, engine: e, state: r.state, at: [r.a?.late, r.b?.late, r.fast?.late], a: t(s.tapes[l.id + 'a']), b: t(s.tapes[l.id + 'b']), fast: t(f.tapes[l.id + 'a']) }); } }
+fs.writeFileSync(O + '/tapes.json', '[\n' + rows.map(x => JSON.stringify(x)).join(',\n') + '\n]\n'); console.log(laws.length, 'laws', rows.length, 'recordings');

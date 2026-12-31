@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}#h,#h>*{width:240px;height:240px;display:block;border:0;outline:none}</style><div id=h></div>
+<script>
+// The clock belongs to the test. Time stands still until step() moves it, and then the engine gets one frame.
+const E0=1800000000000,LEAD=20000;let base=0,V=-LEAD,Q=[],id=0,free=true;const RAF=requestAnimationFrame.bind(self),RD=Date,RN=performance.now.bind(performance);let r0=RN();
+performance.now=()=>V+LEAD;Object.defineProperty(performance,'timeOrigin',{get:()=>E0-LEAD});
+self.Date=class extends RD{constructor(...a){a.length?super(...a):super(E0+V)}static now(){return E0+V}};
+self.requestAnimationFrame=f=>{Q.push([++id,f]);return id};self.cancelAnimationFrame=i=>{Q=Q.filter(q=>q[0]!==i)};
+// timers wait on the same clock while the test holds it
+const ST=setTimeout.bind(self),CT=clearTimeout.bind(self);let TQ=[],tid=1e6;
+self.setTimeout=(f,ms=0,...a)=>{if(!(ms>0))return ST(f,ms,...a);TQ.push({id:++tid,at:V+ms,f:()=>typeof f==='function'&&f(...a)});return tid};self.clearTimeout=i=>{if(i>1e6)TQ=TQ.filter(t=>t.id!==i);else CT(i)};
+const CI=clearInterval.bind(self);self.setInterval=(f,ms,...a)=>{const o={id:++tid,at:V+ms,f:()=>{o.at+=ms;TQ.push(o);f(...a)}};TQ.push(o);return o.id};self.clearInterval=i=>{if(i>1e6)TQ=TQ.filter(t=>t.id!==i);else CI(i)};
+function ring(to){for(let k=0;k<1000;k++){TQ.sort((a,b)=>a.at-b.at);if(!TQ.length||TQ[0].at>to)break;const t=TQ.shift();V=Math.max(V,t.at);try{t.f()}catch(e){console.error('TIMER '+(e&&e.stack||e))}}V=to}
+function frame(){const q=Q;Q=[];for(const[,f]of q)try{f(V+LEAD)}catch(e){console.error('FRAME '+(e&&e.stack||e))}}
+(function pump(){if(free){ring(Math.max(V,base+Math.min(-100,-LEAD+RN()-r0)));frame()}RAF(pump)})();
+// an engine that has nothing new to draw draws nothing: keep the last picture so that it can still be read
+const GC=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return GC.call(this,t,/webgl/.test(t)?{...o,preserveDrawingBuffer:true}:o)};
+const cv=document.createElement('canvas');cv.width=cv.height=240;const g=cv.getContext('2d',{willReadFrequently:true});
+// where each coloured square is, in units of the scene
+function look(){const c=document.querySelector('#h canvas')||[...document.querySelectorAll('#h *')].map(e=>e.shadowRoot&&e.shadowRoot.querySelector('canvas')).find(Boolean);if(!c)return null;g.fillStyle='#000';g.fillRect(0,0,240,240);g.drawImage(c,0,0,240,240);const d=g.getImageData(0,0,240,240).data,S=Array.from({length:8},()=>[0,0,0]);for(let i=0;i<d.length;i+=4){const k=(d[i]>110)+2*(d[i+1]>110)+4*(d[i+2]>110);if(!k)continue;const s=S[k],p=i/4;s[0]++;s[1]+=p%240+.5;s[2]+=(p/240|0)+.5}return S.map((s,k)=>k&&s[0]>30?[+((s[1]/s[0]-120)/28.97).toFixed(3),+((120-s[2]/s[0])/28.97).toFixed(3),s[0]]:null)}
+const real=ms=>new Promise(r=>ST(r,ms));
+// '@1.5@' in a scene means 1.5 seconds after the test begins. Every scene begins a whole number of minutes after the last one
+self.tape=async(xml,dt,n,acts,off)=>{base+=60000;r0=RN();ring(base-LEAD);free=true;await self.load(xml.replace(/@([-\d.]+)@/g,(_,t)=>String((E0+base)/1000+ +t)));for(let i=0;i<200&&!look()?.some(Boolean);i++)await real(10);await real(30);free=false;for(let p=12;p>0;p--){ring(base+off-p*dt);frame();if(p%6===0)await real(0)}ring(base+off);const o=[];frame();o.push(look());for(let i=1;i<=n;i++){for(const a of acts||[])if(a[0]===i)self.touch(a[1],a[2],a[3]);ring(base+off+i*dt);frame();await Promise.resolve();o.push(look());if(i%8===0)await real(0)}free=true;return o};
+self.touch=(kind,x,y)=>{const c=document.querySelector('#h canvas')||[...document.querySelectorAll('#h *')].map(e=>e.shadowRoot&&e.shadowRoot.querySelector('canvas')).find(Boolean),r=c.getBoundingClientRect(),X=r.left+120+x*28.97,Y=r.top+120-y*28.97,b=kind==='down'||kind==='drag'?1:0,o={bubbles:true,cancelable:true,composed:true,clientX:X,clientY:Y,pageX:X,pageY:Y,screenX:X,screenY:Y,button:kind==='move'||kind==='drag'?-1:0,buttons:b,pointerId:1,pointerType:'mouse',isPrimary:true};const m={move:'move',drag:'move',down:'down',up:'up'}[kind];c.dispatchEvent(new PointerEvent('pointer'+m,o));c.dispatchEvent(new MouseEvent('mouse'+m,{...o,button:Math.max(0,o.button)}));if(kind==='up')c.dispatchEvent(new MouseEvent('click',{...o,button:0}))};
+</script>
+<script type=module>
+const e=new URLSearchParams(location.search).get('e'),h=document.getElementById('h');
+try{
+if(e==='xite'){const{default:X3D}=await import('/node_modules/x_ite/dist/x_ite.mjs');const c=document.createElement('x3d-canvas');for(const[k,v]of Object.entries({splashScreen:'false',notifications:'false',contextMenu:'false',contentScale:'1',antialiased:'true',cache:'false'}))c.setAttribute(k,v);h.append(c);const b=X3D.getBrowser(c);self.B=b;self.load=async xml=>{await b.replaceWorld(await b.createX3DFromString(xml));for(let i=0;i<3;i++)await b.nextFrame()};self.ver='X_ITE '+b.version}
+if(e==='x3dom'){const l=document.createElement('link');l.rel='stylesheet';l.href='/engines/files/x3dom.css';document.head.append(l);await new Promise(r=>l.onload=r);const s=document.createElement('script');s.src='/engines/files/x3dom-full.js';document.head.append(s);await new Promise(r=>s.onload=r);self.load=async xml=>{h.textContent='';x3dom.canvases.length=0;const d=new DOMParser().parseFromString(xml,'text/xml'),el=document.createElement('x3d');for(const[k,v]of Object.entries({width:'240px',height:'240px',showStat:'false',showLog:'false'}))el.setAttribute(k,v);el.innerHTML=new XMLSerializer().serializeToString(d.querySelector('Scene')).replace(/<([\w-]+)([^>]*?)\/>/g,'<$1$2></$1>');h.append(el);x3dom.reload();for(let i=0;i<300&&!(el.runtime&&el.querySelector('canvas'));i++)await real(20)};self.ver='X3DOM '+(x3dom.versionInfo?.version||x3dom.version||'')}
+if(/^(three|babylon)/.test(e)){await import(`/engines/files/x3d-${e}.js`);const t='x3d-'+e.split('-')[0];await customElements.whenDefined(t);const c=document.createElement(t);for(const[k,v]of Object.entries({env:'none',tone:'none',shadows:'false','keep-running':'',trusted:''}))c.setAttribute(k,v);h.append(c);self.load=async xml=>{const ok=new Promise((r,x)=>{c.addEventListener('load',v=>r(v.detail),{once:true});c.addEventListener('error',v=>x(Error(v.detail&&v.detail.message)),{once:true})});c.loadXml(xml,'s');await ok};self.ver='x3d.'+(t==='x3d-three'?'threejs':'babylonjs')}
+self.ok=true}catch(x){self.err=String(x&&x.stack||x);self.ok=true}
+</script>

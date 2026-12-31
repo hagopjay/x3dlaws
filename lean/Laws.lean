@@ -11,3 +11,4 @@ import Laws.Usd
 import Laws.Robot
 import Laws.Building
 import Laws.Meeting
+import Laws.Beat

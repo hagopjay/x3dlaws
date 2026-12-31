@@ -14,6 +14,8 @@ Three more formats have a part of their own, with laws, engines, proofs and draf
 - **[ROS2.md](ROS2.md)**: one robot file, twelve ways into a simulator
 - **[IFC.md](IFC.md)**: one building, six geometry engines, and a tool that mends files
 
+X3D scenes also move: **[BEHAVIOUR.md](BEHAVIOUR.md)** has 58 laws for what happens over time, played by six engines on a clock that the test holds.
+
 And they meet: **[MEETING.md](MEETING.md)** is one X3D scene that carries USD, glTF, ROS and IFC files and gives each back, byte for byte.
 
 There are 106 laws for X3D, each with its clause of ISO/IEC 19775-1. 69 of them rest on a theorem in [Lean 4](lean/), 27 hold by the
