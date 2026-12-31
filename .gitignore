@@ -10,3 +10,7 @@ out/
 rs/
 usd/engines/rust/target/
 ifc/engines/ifclite/target/
+
+!meet/out/
+meet/out/*
+!meet/out/*.json

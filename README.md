@@ -14,6 +14,8 @@ Three more formats have a part of their own, with laws, engines, proofs and draf
 - **[ROS2.md](ROS2.md)**: one robot file, twelve ways into a simulator
 - **[IFC.md](IFC.md)**: one building, six geometry engines, and a tool that mends files
 
+And they meet: **[MEETING.md](MEETING.md)** is one X3D scene that carries USD, glTF, ROS and IFC files and gives each back, byte for byte.
+
 There are 106 laws for X3D, each with its clause of ISO/IEC 19775-1. 69 of them rest on a theorem in [Lean 4](lean/), 27 hold by the
 way the model is written, 8 are rules of the file format, and 2 are still to be proved. `python x3dlaws laws` lists them all.
 
