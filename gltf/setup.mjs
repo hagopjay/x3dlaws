@@ -1,0 +1,4 @@
+/* Links the engines that npm installed to where view.html looks for them. Run once: node gltf/setup.mjs */
+import fs from'fs';import path from'path';const here=path.dirname(new URL(import.meta.url).pathname),M=path.join(here,'..','node_modules'),L=path.join(here,'lib');fs.mkdirSync(L,{recursive:true});
+for(const[to,from]of Object.entries({three:'three','babylon.js':'babylonjs/babylon.js','babylon.gltf.js':'babylonjs-loaders/babylon.glTFFileLoader.min.js',cesium:'cesium/Build/Cesium','filament.js':'filament/filament.js','filament.wasm':'filament/filament.wasm','gl-matrix':'gl-matrix/esm',khronos:'@khronosgroup/gltf-viewer/dist','playcanvas.js':'playcanvas/build/playcanvas.min.mjs',xite:'x_ite/dist'})){
+ if(!fs.existsSync(path.join(M,from))){console.log('not installed:',from);continue}const at=path.join(L,to);if(!fs.existsSync(at))fs.symlinkSync(path.relative(L,path.join(M,from)),at);console.log(to)}

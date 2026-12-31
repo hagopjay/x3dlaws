@@ -6,3 +6,4 @@ import Laws.Events
 import Laws.Mesh
 import Laws.More
 import Laws.Strip
+import Laws.Gltf

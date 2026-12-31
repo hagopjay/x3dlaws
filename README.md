@@ -1,11 +1,14 @@
 # x3dlaws: draw it twice, compare it with itself
 
-A test for X3D engines that needs no reference picture.
+A test for 3D engines that needs no reference picture. It speaks X3D and glTF.
 
 Take a scene. Rewrite it by a law that must keep its meaning, for example "one Transform is seven simple ones". Let one
 engine draw both files. If the pictures differ, the engine is wrong.
 
-There are 106 laws, each with its clause of ISO/IEC 19775-1. 69 of them rest on a theorem in [Lean 4](lean/), 27 hold by the
+**glTF has a page of its own: [GLTF.md](GLTF.md)**, with 131 laws, eight engines, a check for your own .glb, and repairs that were tried
+inside other people's engines. The rest of this page is about X3D.
+
+There are 106 laws for X3D, each with its clause of ISO/IEC 19775-1. 69 of them rest on a theorem in [Lean 4](lean/), 27 hold by the
 way the model is written, 8 are rules of the file format, and 2 are still to be proved. `python x3dlaws laws` lists them all.
 
 ## What it found on 29 December 2026
@@ -24,7 +27,7 @@ way the model is written, 8 are rules of the file format, and 2 are still to be 
 
 ## Run it
 
-You need Python 3.10 or newer and Node 20 or newer. Lean is only needed for the proofs and the exact pictures.
+You need Python 3.10 or newer and Node 22 or newer. Lean is only needed for the proofs and the exact pictures.
 
 ```bash
 pip install -r requirements.txt
