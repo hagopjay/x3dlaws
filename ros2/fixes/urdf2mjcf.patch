@@ -1,0 +1,82 @@
+--- a/urdf2mjcf/convert.py
++++ b/urdf2mjcf/convert.py
+@@ -191,6 +191,8 @@
+         "angle": "radian",
+         # "eulerseq": "zyx",
+         # "autolimits": "true",
++        # In URDF a link without <inertial> has no mass, so its shapes must not give it one.
++        "inertiafromgeom": "false",
+     }
+ 
+     element = ET.Element("compiler", attrib=attrib)
+@@ -699,7 +701,9 @@
+             pos = "0 0 0"
+             quat = "1 0 0 0"
+ 
+-        body: ET.Element = ET.Element("body", attrib={"name": link_name, "pos": pos, "quat": quat})
++        # MuJoCo keeps the name "world" for itself.
++        body_name = "world_link" if link_name == "world" else link_name
++        body: ET.Element = ET.Element("body", attrib={"name": body_name, "pos": pos, "quat": quat})
+ 
+         # Add joint element if this is not the root and the joint type is not fixed.
+         if joint is not None:
+@@ -737,9 +741,14 @@
+                         lower_num = upper_num = None
+                 else:
+                     lower_num = upper_num = None
++                # URDF turns about x when nothing is said, MuJoCo about z.
+                 axis_elem = joint.find("axis")
+-                if axis_elem is not None:
+-                    j_attrib["axis"] = axis_elem.attrib.get("xyz", "0 0 1")
++                j_attrib["axis"] = "1 0 0" if axis_elem is None else axis_elem.attrib.get("xyz", "1 0 0")
++                dynamics_elem = joint.find("dynamics")
++                if dynamics_elem is not None:
++                    for urdf_key, mjcf_key in (("damping", "damping"), ("friction", "frictionloss")):
++                        if urdf_key in dynamics_elem.attrib:
++                            j_attrib[mjcf_key] = dynamics_elem.attrib[urdf_key]
+                 ET.SubElement(body, "joint", attrib=j_attrib)
+ 
+                 actuator_joints.append(
+@@ -754,7 +763,7 @@
+         # Process inertial information.
+         inertial = link.find("inertial")
+         if inertial is not None:
+-            inertial_elem = ET.Element("inertial")
++            inertial_elem = ET.Element("inertial", attrib={"pos": "0 0 0"})
+             origin_inertial = inertial.find("origin")
+             if origin_inertial is not None:
+                 inertial_elem.attrib["pos"] = origin_inertial.attrib.get("xyz", "0 0 0")
+@@ -771,12 +780,19 @@
+                 iyy = float(inertia_elem.attrib.get("iyy", "0"))
+                 iyz = float(inertia_elem.attrib.get("iyz", "0"))
+                 izz = float(inertia_elem.attrib.get("izz", "0"))
+-                if abs(ixy) > 1e-6 or abs(ixz) > 1e-6 or abs(iyz) > 1e-6:
+-                    logger.warning(
+-                        "Warning: off-diagonal inertia terms for link '%s' are nonzero and will be ignored.",
+-                        link_name,
++                if ixy or ixz or iyz:
++                    # MuJoCo takes a full tensor in the frame of the body only, so the turn of the origin is worked in.
++                    rot = quat_to_rot(quat_from_str(inertial_elem.attrib.pop("quat", "1 0 0 0")))
++                    tensor = [[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]]
++                    full = [
++                        [sum(rot[i][k] * tensor[k][m] * rot[j][m] for k in range(3) for m in range(3)) for j in range(3)]
++                        for i in range(3)
++                    ]
++                    inertial_elem.attrib["fullinertia"] = " ".join(
++                        repr(full[i][j]) for i, j in ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
+                     )
+-                inertial_elem.attrib["diaginertia"] = f"{ixx} {iyy} {izz}"
++                else:
++                    inertial_elem.attrib["diaginertia"] = f"{ixx} {iyy} {izz}"
+             body.append(inertial_elem)
+ 
+         # Process collision geometries.
+@@ -866,6 +882,8 @@
+ 
+     # Gets the minimum z coordinate of the robot body.
+     min_z: float = compute_min_z(robot_body)
++    if min_z == float("inf"):  # a robot without shapes stands where it is
++        min_z = 0.0
+     computed_offset: float = -min_z + metadata.height_offset
+     logger.info("Auto-detected base offset: %s (min z = %s)", computed_offset, min_z)
+ 

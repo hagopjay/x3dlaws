@@ -1,0 +1,10 @@
+[package]
+name = "usd-read"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+openusd = { path = "../../../rs/crates/openusd" }
+serde_json = "1"
+anyhow = "1"
+[profile.release]
+debug = false

@@ -1,0 +1,112 @@
+diff --git a/crates/openusd/src/pcp/compose_site.rs b/crates/openusd/src/pcp/compose_site.rs
+index 05fa64c..e8d9dde 100644
+--- a/crates/openusd/src/pcp/compose_site.rs
++++ b/crates/openusd/src/pcp/compose_site.rs
+@@ -46,7 +46,9 @@ pub(super) fn compose_references_in(
+             if scale != 1.0 {
+                 r.layer_offset = r.layer_offset.concatenate(&sdf::LayerOffset::scale_only(scale));
+             }
+-            if !sub.is_identity() {
++            // C++ `_EvalRefOrPayloadArcs`: an internal arc stays in its layer stack, whose
++            // offsets the target's own layers already carry.
++            if !sub.is_identity() && !r.asset_path.is_empty() {
+                 r.layer_offset = sub.concatenate(&r.layer_offset);
+             }
+         },
+@@ -97,7 +99,9 @@ pub(super) fn collect_payloads_in(
+             if scale != 1.0 {
+                 p.layer_offset = p.layer_offset.concatenate(&sdf::LayerOffset::scale_only(scale));
+             }
+-            if !sub.is_identity() {
++            // C++ `_EvalRefOrPayloadArcs`: an internal arc stays in its layer stack, whose
++            // offsets the target's own layers already carry.
++            if !sub.is_identity() && !p.asset_path.is_empty() {
+                 p.layer_offset = sub.concatenate(&p.layer_offset);
+             }
+         },
+@@ -232,7 +236,7 @@ where
+             // authored values.
+             list_op.update(|item| {
+                 let scale = anchor(item, layer);
+-                if (!sub.is_identity() || scale != 1.0) && !folds.iter().any(|(i, _, _)| i == item) {
++                if !folds.iter().any(|(i, _, _)| i == item) {
+                     folds.push((item.clone(), sub, scale));
+                 }
+             });
+diff --git a/crates/openusd/src/pcp/overlay.rs b/crates/openusd/src/pcp/overlay.rs
+index afbc52c..efffc84 100644
+--- a/crates/openusd/src/pcp/overlay.rs
++++ b/crates/openusd/src/pcp/overlay.rs
+@@ -166,7 +166,7 @@ impl PrimIndex {
+                     match fields.and_then(|fields| fields.specifier) {
+                         Some(specifier) => found.specifiers.push((specifier, node.arc())),
+                         None => match data.try_field(path, FieldKey::Specifier.as_str())?.as_deref() {
+-                            Some(Value::Specifier(specifier)) => found.specifiers.push((*specifier, node.arc())),
++                            Some(Value::Specifier(specifier)) => found.specifiers.push((*specifier, node.specifier_arc())),
+                             Some(Value::ValueBlock) => specifier_blocked = true,
+                             _ => {}
+                         },
+diff --git a/crates/openusd/src/pcp/prim_graph.rs b/crates/openusd/src/pcp/prim_graph.rs
+index 26bf147..c50a438 100644
+--- a/crates/openusd/src/pcp/prim_graph.rs
++++ b/crates/openusd/src/pcp/prim_graph.rs
+@@ -220,6 +220,20 @@ impl<'a> Node<'a> {
+         &self.data().map_to_root
+     }
+ 
++    /// The arc that decides how this node's specifier counts: `Inherit` when the
++    /// node, or a node above it, is a direct inherit (C++ `isDueToDirectInherit`
++    /// in `UsdStage::_GetSpecialPropMetadataImpl`).
++    pub(crate) fn specifier_arc(self) -> ArcType {
++        let direct = |id: &NodeId| self.graph.arc_of(*id) == ArcType::Inherit && !self.graph.is_due_to_ancestor(*id);
++        if iter::successors(Some(self.id), |&id| self.graph.node(id).parent()).any(|id| direct(&id)) {
++            ArcType::Inherit
++        } else if self.arc() == ArcType::Inherit {
++            ArcType::Root
++        } else {
++            self.arc()
++        }
++    }
++
+     /// Structural parent, or `None` for a root node.
+     pub fn parent(self) -> Option<NodeId> {
+         self.data().parent.valid()
+@@ -1881,14 +1895,22 @@ impl PrimIndexGraph {
+ 
+     /// Namespace depth of the node that inherits or specializes the class
+     /// hierarchy `n` belongs to (C++ `_GetNamespaceDepthForClassHierarchy`),
+-    /// skipping past relocate placeholders.
++    /// skipping past relocate placeholders. The depth counts in the namespace of
++    /// the root: the depth that a node stores counts in the namespace of its
++    /// parent, and two instances may have parents in different namespaces.
+     fn namespace_depth_for_class_hierarchy(&self, n: NodeId) -> u16 {
+         let (mut instance, _class) = self.starting_node_of_class_hierarchy(n);
+         while instance.is_valid() && self.arc_of(instance) == ArcType::Relocate {
+             instance = self.parent_of(instance);
+         }
+-        if instance.is_valid() {
+-            self.shared.nodes[instance.idx()].namespace_depth
++        if instance.is_valid() && self.parent_of(instance).is_valid() {
++            let root = self.sites[self.root().idx()].path.prim_element_count() as u16;
++            // An arc exists in the root's namespace once every arc above it does.
++            let below = iter::successors(Some(instance), |&n| Some(self.parent_of(n)))
++                .take_while(|&n| n == instance || (n.is_valid() && self.arc_of(n) != ArcType::Root))
++                .map(|n| self.depth_below_introduction(n))
++                .min();
++            root.saturating_sub(below.unwrap_or(0))
+         } else {
+             0
+         }
+diff --git a/crates/openusd/src/pcp/prim_resolve.rs b/crates/openusd/src/pcp/prim_resolve.rs
+index 7d78ae1..66507d1 100644
+--- a/crates/openusd/src/pcp/prim_resolve.rs
++++ b/crates/openusd/src/pcp/prim_resolve.rs
+@@ -1546,7 +1546,7 @@ impl PrimIndex {
+             let data = layers.layer(site.layer).data();
+             match data.try_field(&site.query_path, field)?.as_deref() {
+                 Some(Value::ValueBlock) => break,
+-                Some(Value::Specifier(specifier)) => specs.push((*specifier, site.node.arc())),
++                Some(Value::Specifier(specifier)) => specs.push((*specifier, site.node.specifier_arc())),
+                 // A prim or variant spec that stores none reads as the
+                 // fallback, as C++ `SdfLayer::HasField` answers a required
+                 // field. One such `over` is enough: it decides the composed

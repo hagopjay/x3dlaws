@@ -7,3 +7,5 @@ run/
 gltf/lib
 gltf/plant/
 out/
+rs/
+usd/engines/rust/target/
